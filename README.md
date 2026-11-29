@@ -23,9 +23,6 @@
 - [🧭 Navigation & Layout](#-navigation--layout)
 - [📱 Screens](#-screens)
 - [🗄️ Database Design](#️-database-design)
-- [🚀 Getting Started](#-getting-started)
-- [📄 License](#-license)
-
 ---
 
 ## 📖 Overview
@@ -258,31 +255,7 @@ Both return the invoice number, which the UI shows in a confirmation snackbar. �
 
 ---
 
-## 🚀 Getting Started
 
-```bash
-# 1. Clone the repository
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
-
-# 2. Install dependencies
-flutter pub get
-
-# 3. Generate dependency injection code
-dart run build_runner build --delete-conflicting-outputs
-
-# 4. Configure Supabase
-#    Add your project URL and anon key where Supabase.initialize(...) is called.
-
-# 5. Run
-flutter run
-```
-
----
-
-## 📄 License
-
-Add your license here (e.g. MIT).
 
 <div align="center">
 
