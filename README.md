@@ -4,6 +4,14 @@
 
 ### Fast, clean and responsive sales invoicing, built with Flutter & Supabase
 
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Bloc](https://img.shields.io/badge/State-Bloc%2FCubit-6C63FF?style=for-the-badge)
+
+</div>
+
 ---
 
 ## 📑 Table of Contents
@@ -112,9 +120,7 @@ Errors from the data layer are wrapped in `AppException` and shown to the user t
 
 | 🖥️ Wide | 📱 Mobile (Drawer) |
 |:---:|:---:|
-| ![Main layout - wide](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/1e983cd7-958c-4ee5-ac34-7949b9c7665f" />
-) | ![Main layout - mobile](<img width="442" height="904" alt="image" src="https://github.com/user-attachments/assets/4c5ad25c-38ca-4065-93e6-ec667efc9005" />
-) |
+| ![Main layout - wide](https://github.com/user-attachments/assets/1e983cd7-958c-4ee5-ac34-7949b9c7665f) | ![Main layout - mobile](https://github.com/user-attachments/assets/4c5ad25c-38ca-4065-93e6-ec667efc9005) |
 
 ---
 
@@ -124,8 +130,7 @@ Errors from the data layer are wrapped in `AppException` and shown to the user t
 
 Stores the company's basic information (name, contact details, etc.) used across the system.
 
-![Company Data](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/1640af56-5f94-48a3-8684-80fd8d5d7353" />
-)
+![Company Data](https://github.com/user-attachments/assets/1640af56-5f94-48a3-8684-80fd8d5d7353)
 
 ---
 
@@ -135,8 +140,7 @@ Manage item categories. Each item belongs to a type, which keeps the catalog org
 
 - ➕ Add · ✏️ Edit · 🗑️ Delete
 
-![Types](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/84dbf682-85d2-4bd0-9a46-84e62b1c9463" />
-)
+![Types](https://github.com/user-attachments/assets/84dbf682-85d2-4bd0-9a46-84e62b1c9463)
 
 ---
 
@@ -146,8 +150,7 @@ Manage units of measure (piece, box, kg, ...). Units are linked to items and sho
 
 - ➕ Add · ✏️ Edit · 🗑️ Delete
 
-![Units](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f029de38-2d20-4b68-a286-476d0866fd98" />
-)
+![Units](https://github.com/user-attachments/assets/f029de38-2d20-4b68-a286-476d0866fd98)
 
 ---
 
@@ -162,10 +165,9 @@ The product catalog. Each item has:
 
 Items are searchable from the invoice screen's dropdown.
 
-![Items](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/bb908e1c-4f70-42e6-9be3-b10c65d83ca7" />
-)
-![Items](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/75898643-d4e3-4a23-9bc1-2920432330d6" />
-)
+![Items](https://github.com/user-attachments/assets/bb908e1c-4f70-42e6-9be3-b10c65d83ca7)
+
+![Items - form](https://github.com/user-attachments/assets/75898643-d4e3-4a23-9bc1-2920432330d6)
 
 ---
 
@@ -173,11 +175,9 @@ Items are searchable from the invoice screen's dropdown.
 
 Manage customers: number, name, phone and address. Clients are picked by name (with search) when creating an invoice.
 
-![Clients](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/39a796e5-edfa-4c8f-996d-63a66d75a7a9" />
-)
-![Clients](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/70ef8e59-2a32-4188-a315-484360a48ee7" />
-)
+![Clients](https://github.com/user-attachments/assets/39a796e5-edfa-4c8f-996d-63a66d75a7a9)
 
+![Clients - form](https://github.com/user-attachments/assets/70ef8e59-2a32-4188-a315-484360a48ee7)
 
 ---
 
@@ -223,12 +223,9 @@ The draft is cleared after a successful save ✅ or when the user presses **Canc
 
 | 📋 Details | 💰 Totals & Payment |
 |:---:|:---:|
-| ![Details](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/24663fe2-e1b4-473e-bb70-b013cafa1309" />
-) | ![Totals](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/aefc4b5e-0d95-4fda-9bea-bc0de18d77e2" />
-) |
+| ![Details](https://github.com/user-attachments/assets/24663fe2-e1b4-473e-bb70-b013cafa1309) | ![Totals](https://github.com/user-attachments/assets/aefc4b5e-0d95-4fda-9bea-bc0de18d77e2) |
 
-![Sales Invoice - tables](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/eeb6e504-b5f4-4c10-99c3-44acd8fe0218" />
-)
+![Sales Invoice - tables](https://github.com/user-attachments/assets/eeb6e504-b5f4-4c10-99c3-44acd8fe0218)
 
 ---
 
@@ -236,8 +233,7 @@ The draft is cleared after a successful save ✅ or when the user presses **Canc
 
 Reporting view over the sales data, for reviewing invoices and totals.
 
-![Sales Report](<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a5c940ae-3256-454c-a95b-ecbaef070693" />
-)
+![Sales Report](https://github.com/user-attachments/assets/a5c940ae-3256-454c-a95b-ecbaef070693)
 
 ---
 
@@ -255,13 +251,40 @@ Supabase (PostgreSQL) tables used by the invoice feature:
 
 Invoices are written through two **RPC functions**, so the header and all lines are saved atomically in a single transaction:
 
-- 🆕 `create_invoice(p_bill_date, p_client_id, p_pe  rcent, p_value, p_paid, p_items)`
+- 🆕 `create_invoice(p_bill_date, p_client_id, p_percent, p_value, p_paid, p_items)`
 - 🔄 `update_invoice(p_id, ...same params...)`
 
 Both return the invoice number, which the UI shows in a confirmation snackbar. 🎉
 
 ---
 
+## 🚀 Getting Started
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/<your-username>/<your-repo>.git
+cd <your-repo>
+
+# 2. Install dependencies
+flutter pub get
+
+# 3. Generate dependency injection code
+dart run build_runner build --delete-conflicting-outputs
+
+# 4. Configure Supabase
+#    Add your project URL and anon key where Supabase.initialize(...) is called.
+
+# 5. Run
+flutter run
+```
+
+---
+
+## 📄 License
+
+Add your license here (e.g. MIT).
+
+<div align="center">
 
 Made with ❤️ using Flutter
 
