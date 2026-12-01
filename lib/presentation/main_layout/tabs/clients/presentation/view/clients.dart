@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:project/core/resources/widgets/app_lottie.dart';
 import 'package:project/presentation/main_layout/tabs/clients/presentation/view/sections/clients_card.dart';
 import 'package:project/presentation/main_layout/tabs/clients/presentation/view/sections/clients_table.dart';
 
+import '../../../../../../core/resources/assets/lottie_manger.dart';
 import '../../../../../../core/resources/color/color_manger.dart';
+import '../../../../../../core/resources/widgets/show_feed_back.dart';
 import '../../data/model/clients_model.dart';
 import '../view_model/clients_view_model.dart';
 
@@ -58,6 +61,14 @@ class _ClientsState extends State<Clients> {
     if (confirmed != true || !mounted) return;
     if (_editingClient?.id == client.id) _onEditDone();
     await context.read<ClientsCubit>().removeClient(client.id!);
+    if (!mounted) return;
+    showFeedback(
+      asset: LottieManger.success,
+      fallbackIcon: Icons.check_circle_outline,
+      text: "Item delete successfully",
+      color: ColorManger.green,
+      context: context,
+    );
   }
 
   @override
@@ -65,8 +76,13 @@ class _ClientsState extends State<Clients> {
     return BlocBuilder<ClientsCubit, ClientsStates>(
       builder: (context, state) {
         if (state.status == ClientsStatus.loading) {
-          return const Center(
-            child: CircularProgressIndicator(color: ColorManger.primary),
+          return AppLottie(
+            asset: LottieManger.loading,
+            size: 120,
+            repeat: true,
+            fallback: const CircularProgressIndicator(
+              color: ColorManger.primary,
+            ),
           );
         }
         final clients = state.clients;

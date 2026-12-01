@@ -36,7 +36,15 @@ class InvoicesCubit extends Cubit<InvoicesState> {
   final InvoicesUseCase useCase;
   InvoicesCubit({required this.useCase}) : super(const InvoicesState());
 
+  InvoiceModel? _pendingEdit;
 
+  void requestEdit(InvoiceModel inv) => _pendingEdit = inv;
+
+  InvoiceModel? takePendingEdit() {
+    final inv = _pendingEdit;
+    _pendingEdit = null;
+    return inv;
+  }
   String _msg(Object e) => e is AppException ? e.message : e.toString();
 
   Future<void> init() async {
@@ -98,6 +106,14 @@ class InvoicesCubit extends Cubit<InvoicesState> {
       await useCase.deleteInvoice(id);
       final invoices = await useCase.getAllInvoices();
       emit(state.copyWith(message: 'Invoice deleted', invoices: invoices));
+    } catch (e) {
+      emit(state.copyWith(error: _msg(e)));
+    }
+  }
+  Future<void> refreshInvoices() async {
+    try {
+      final invoices = await useCase.getAllInvoices();
+      emit(state.copyWith(invoices: invoices));
     } catch (e) {
       emit(state.copyWith(error: _msg(e)));
     }

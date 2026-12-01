@@ -32,6 +32,7 @@ class ActionButton extends StatelessWidget {
         return Padding(
           padding: EdgeInsets.only(left: left),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
               ElevatedButton(
                 style: _style(ColorManger.red),

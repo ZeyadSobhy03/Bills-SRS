@@ -3,11 +3,14 @@ import 'dart:ui';
 class ColorManger {
   static const Color white = Color(0xFFFFFFFF);
   static const Color background = Color(0xFFF3F5FA);
-
+static const Color grey = Color(0xFFB0B0B0);
   static const Color primary = Color(0xFF1E3A8A);
   static const Color darkPrimary = Color(0xFF2F4EA2);
   static const Color lightPrimary = Color(0xFFDCE6FB);
 static const Color success = Color(0xFF4CAF50);
+// 0xFFE6E9F0
+
+  static const Color lines = Color(0xFFE6E9F0);
   static const Color warning = Color(0xFFFFC107);
   static const Color error = Color(0xFFF44336);
   static const Color green = Color(0xFF0B7A55);

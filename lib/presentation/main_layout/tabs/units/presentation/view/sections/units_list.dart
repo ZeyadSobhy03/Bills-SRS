@@ -1,7 +1,10 @@
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../../../core/resources/assets/svg_manger.dart';
 import '../../../../../../../core/resources/color/color_manger.dart';
 import '../../../../../../../core/resources/widgets/card_decoration.dart';
+import '../../../../../../../core/resources/widgets/svg_icon_btn.dart';
 import '../../../data/model/units_model.dart';
 
 class UnitsList extends StatelessWidget {
@@ -22,12 +25,12 @@ class UnitsList extends StatelessWidget {
         index: index + 1,
         onEdit: () => onEdit(units[index]),
         onDelete: () => onDelete(units[index]),
-      ),
+      ).animate().fadeIn(delay: (80 * index).ms).slideY(begin: 0.1),
     );
   }
 
 }
-class UnitCard extends StatelessWidget {
+class UnitCard extends StatefulWidget {
   const UnitCard({
     super.key,
     required this.unit,
@@ -42,59 +45,51 @@ class UnitCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
+  State<UnitCard> createState() => _UnitCardState();
+}
+
+class _UnitCardState extends State<UnitCard> {
+  @override
   Widget build(BuildContext context) {
 
     return Container(
-      padding: const EdgeInsets.all(16),
+
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: cardDecoration(),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 16,
-                backgroundColor: ColorManger.primary.withValues(alpha: 0.1),
-                child: Text(
-                  '$index',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: ColorManger.primary,
-                  ),
-                ),
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: ColorManger.primary.withValues(alpha: 0.1),
+            child: Icon(Icons.business, color: ColorManger.primary, size: 18),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              widget.unit.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  unit.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Edit',
-                visualDensity: VisualDensity.compact,
-                onPressed: onEdit,
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  color: ColorManger.primary,
-                ),
-              ),
-              IconButton(
-                tooltip: 'Delete',
-                visualDensity: VisualDensity.compact,
-                onPressed: onDelete,
-                icon: const Icon(
-                  Icons.delete_outline,
-                  color: ColorManger.red,
-                ),
-              ),
-            ],
+            ),
+          ),
+          SvgIconBtn(
+            asset: SvgManger.edit,
+            color: ColorManger.primary,
+            effect: IconHoverEffect.tilt,
+            tooltip: 'Edit',
+            onTap: widget.onEdit,
+          ),
+          const SizedBox(width: 8),
+          SvgIconBtn(
+            asset: SvgManger.delete,
+            color: ColorManger.red,
+            effect: IconHoverEffect.shake,
+            tooltip: 'Delete',
+            onTap: widget.onDelete,
           ),
 
         ],

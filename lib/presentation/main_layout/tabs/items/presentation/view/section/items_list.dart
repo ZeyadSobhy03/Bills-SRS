@@ -1,9 +1,11 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:project/presentation/main_layout/tabs/items/presentation/view/section/price_block.dart';
 
+import '../../../../../../../core/resources/assets/svg_manger.dart';
 import '../../../../../../../core/resources/color/color_manger.dart';
 import '../../../../../../../core/resources/widgets/card_decoration.dart';
+import '../../../../../../../core/resources/widgets/svg_icon_btn.dart';
 import '../../../data/model/items_model.dart';
 import 'info_chip.dart';
 
@@ -31,7 +33,7 @@ class ItemsList extends StatelessWidget {
         index: index + 1,
         onEdit: () => onEdit(items[index]),
         onDelete: () => onDelete(items[index]),
-      ),
+      ).animate().fadeIn(delay: (80 * index).ms).slideY(begin: 0.1),
     );
   }
 }
@@ -53,7 +55,7 @@ class ItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profit = item.sellingPrice - item.buyingPrice;
-   // final hasNotes = item.notes != null && item.notes!.trim().isNotEmpty;
+    // final hasNotes = item.notes != null && item.notes!.trim().isNotEmpty;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -100,18 +102,21 @@ class ItemCard extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
+              SvgIconBtn(
+                asset: SvgManger.edit,
+                color: ColorManger.primary,
+                effect: IconHoverEffect.tilt,
                 tooltip: 'Edit',
-                visualDensity: VisualDensity.compact,
-                onPressed: onEdit,
-                icon: Icon(Icons.edit_outlined, color: ColorManger.primary),
+                onTap: onEdit,
               ),
-              IconButton(
+              const SizedBox(height: 16),
+              SvgIconBtn(
+                asset: SvgManger.delete,
+                color: ColorManger.red,
+                effect: IconHoverEffect.shake,
                 tooltip: 'Delete',
-                visualDensity: VisualDensity.compact,
-                onPressed: onDelete,
-                icon: Icon(Icons.delete_outline, color: ColorManger.red),
-              ),
+                onTap: onDelete,
+              )
             ],
           ),
 
@@ -124,6 +129,8 @@ class ItemCard extends StatelessWidget {
               InfoChip(icon: Icons.business, text: item.companyName),
               InfoChip(icon: Icons.category_outlined, text: item.typeName),
               InfoChip(icon: Icons.straighten, text: item.unitName),
+
+
             ],
           ),
 
@@ -156,8 +163,6 @@ class ItemCard extends StatelessWidget {
               ),
             ],
           ),
-
-
         ],
       ),
     );

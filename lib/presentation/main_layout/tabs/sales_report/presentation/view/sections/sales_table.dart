@@ -1,8 +1,10 @@
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:project/presentation/main_layout/tabs/sales_invoice/presentation/view/section/section_card.dart';
+import 'package:project/core/resources/widgets/app_lottie.dart';
 
 import '../../../../../../../../core/resources/color/color_manger.dart';
 import '../../../../../../../../core/resources/style/style.dart';
+import '../../../../../../../core/resources/assets/lottie_manger.dart';
 import '../../../data/model/sales_report_row.dart';
 
 class SalesTable extends StatelessWidget {
@@ -44,7 +46,7 @@ class SalesTable extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        paid ? 'Paid' : 'Due ${_fmt(rest)}',
+        paid ? 'Paid' : ' ${_fmt(rest)}',
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.bold,
@@ -84,16 +86,14 @@ class SalesTable extends StatelessWidget {
     final empty = Padding(
       padding: const EdgeInsets.symmetric(vertical: 28),
       child: Center(
-        child: Column(
-          children: [
-            Icon(
-              Icons.receipt_long_outlined,
-              size: 36,
-              color: Colors.grey.shade400,
-            ),
-            const SizedBox(height: 8),
-            Text(_emptyText, style: Style.regular13emptyState),
-          ],
+        child: AppLottie(
+          asset: LottieManger.noItemInBox,
+          size: 120,
+          repeat: false,
+          fallback: Text(
+            _emptyText,
+            style: Style.semiBold14section.copyWith(color: Colors.grey),
+          ),
         ),
       ),
     );
@@ -105,14 +105,11 @@ class SalesTable extends StatelessWidget {
         if (isMobile) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              header,
-              rows.isEmpty ? empty : _buildCards(),
-            ],
+            children: [header, rows.isEmpty ? empty : _buildCards()],
           );
         }
 
-        return SectionCard(
+        return Column(
           children: [
             header,
             if (rows.isEmpty)
@@ -186,7 +183,6 @@ class SalesTable extends StatelessWidget {
       itemBuilder: (context, i) {
         final r = rows[i];
         return Container(
-
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: ColorManger.white,
@@ -229,7 +225,7 @@ class SalesTable extends StatelessWidget {
               ),
             ],
           ),
-        );
+        ).animate().fadeIn(delay: (80 * i).ms).slideY(begin: 0.1);
       },
     );
   }

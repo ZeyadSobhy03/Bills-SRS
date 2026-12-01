@@ -3,10 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:project/core/resources/color/color_manger.dart';
 import 'package:project/core/resources/style/style.dart';
 import 'package:project/core/resources/widgets/custom_text.dart';
+import 'package:project/core/resources/widgets/show_feed_back.dart';
 import 'package:project/presentation/main_layout/tabs/sales_invoice/presentation/view/section/section_card.dart';
 import 'package:project/presentation/main_layout/tabs/sales_report/presentation/view/sections/sales_table.dart';
 import 'package:project/presentation/main_layout/tabs/sales_report/presentation/view_model/sales_report_view_model.dart';
 
+import '../../../../../../core/resources/assets/lottie_manger.dart';
+import '../../../../../../core/resources/widgets/app_lottie.dart';
 import '../../data/services/sales_report_exporter.dart';
 
 class SalesReport extends StatefulWidget {
@@ -16,7 +19,11 @@ class SalesReport extends StatefulWidget {
   State<SalesReport> createState() => _SalesReportState();
 }
 
-class _SalesReportState extends State<SalesReport> {
+class _SalesReportState extends State<SalesReport>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _enterCtrl;
+  late final Animation<double> _fade;
+  late final Animation<Offset> _slide;
   static const _green = Color(0xFF0E7C56);
 
   static const _headers = ['Bill No.', 'Date', 'Client', 'Net', 'Paid', 'Rest'];
@@ -26,6 +33,22 @@ class _SalesReportState extends State<SalesReport> {
   void initState() {
     super.initState();
     context.read<SalesReportCubit>().init();
+    _enterCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+    _fade = CurvedAnimation(parent: _enterCtrl, curve: Curves.easeOut);
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.08),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _enterCtrl, curve: Curves.easeOutCubic));
+    _enterCtrl.forward();
+  }
+
+  @override
+  void dispose() {
+    _enterCtrl.dispose();
+    super.dispose();
   }
 
   String _fmt(double v) => v.toStringAsFixed(2);
@@ -36,11 +59,14 @@ class _SalesReportState extends State<SalesReport> {
 
   Future<void> _export(SalesReportState s, {required bool pdf}) async {
     final rows = s.filtered;
-    final messenger = ScaffoldMessenger.of(context);
 
     if (rows.isEmpty) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('No data to export')),
+      showFeedback(
+        asset: LottieManger.error,
+        fallbackIcon: Icons.error_outline,
+        color: ColorManger.red,
+        text: "No data to export",
+        context: context,
       );
       return;
     }
@@ -77,23 +103,21 @@ class _SalesReportState extends State<SalesReport> {
             );
 
       debugPrint('Exported to: $path');
-
-      messenger.showSnackBar(
-        SnackBar(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          backgroundColor: ColorManger.green,
-
-          content: Text('Saved: $path'),
-        ),
+if(!mounted) return;
+      showFeedback(
+        asset: LottieManger.success,
+        fallbackIcon: Icons.check_circle_outline,
+        color: ColorManger.green,
+        text: "Exported successfully to:\n$path",
+        context: context,
       );
     } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(
-          backgroundColor: ColorManger.red,
-          content: Text('Export failed: $e'),
-        ),
+      showFeedback(
+        asset: LottieManger.error,
+        fallbackIcon: Icons.error_outline,
+        color: ColorManger.red,
+        text: "Export failed: $e",
+        context: context,
       );
     }
   }
@@ -118,168 +142,222 @@ class _SalesReportState extends State<SalesReport> {
     if (d != null) onPicked(d);
   }
 
+  Widget _header() {
+    return Row(
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: ColorManger.primary.withValues(alpha: 0.10),
+          ),
+          child: ClipOval(
+            child: AppLottie(
+              asset: LottieManger.salesReport,
+              size: 64,
+              fallback: Icon(
+                Icons.bar_chart_rounded,
+                size: 30,
+                color: ColorManger.primary,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        CustomText(text: 'Sales Report', style: Style.logo17),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<SalesReportCubit>();
 
     return BlocConsumer<SalesReportCubit, SalesReportState>(
       listenWhen: (_, s) => s.error != null,
-      listener: (context, s) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(s.error!), backgroundColor: ColorManger.red),
-      ),
+      listener: (context, state) {
+        if (state.error != null) {
+          showFeedback(
+            asset: LottieManger.error,
+            fallbackIcon: Icons.error_outline,
+            text: state.error ?? '',
+            color: ColorManger.error,
+            context: context,
+          );
+        }
+      },
       builder: (context, state) {
         final rows = state.filtered;
 
         return Padding(
           padding: const EdgeInsets.all(22),
           child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CustomText(text: 'Sales Report', style: Style.logo17),
-                const SizedBox(height: 16),
-
-                SectionCard(
+            child: FadeTransition(
+              opacity: _fade,
+              child: SlideTransition(
+                position: _slide,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 16,
-                      runSpacing: 16,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                    const SizedBox(height: 16),
+                    _header(),
+                    const SizedBox(height: 16),
+                    SectionCard(
                       children: [
-                        _dateField(
-                          'From',
-                          state.from,
-                          () => _pick(state.from, cubit.setFrom),
-                        ),
-                        _dateField(
-                          'To',
-                          state.to,
-                          () => _pick(state.to, cubit.setTo),
-                        ),
-                        SizedBox(
-                          // width: 240,
-                          child: DropdownButtonFormField<String>(
-                            dropdownColor: ColorManger.white,
-
-                            initialValue: state.client,
-                            isExpanded: true,
-                            decoration: InputDecoration(
-                              suffixIconColor: ColorManger.primary,
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                  color: ColorManger.primary,
-                                ),
-                              ),
-                              labelText: 'Client',
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                  color: ColorManger.primary,
-                                ),
-                              ),
-
-                              isDense: true,
+                        Wrap(
+                          spacing: 16,
+                          runSpacing: 16,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            _dateField(
+                              'From',
+                              state.from,
+                              () => _pick(state.from, cubit.setFrom),
                             ),
-                            items: [
-                              for (final n in state.clientNames)
-                                DropdownMenuItem(value: n, child: Text(n)),
-                            ],
-                            onChanged: cubit.setClient,
-                          ),
+                            _dateField(
+                              'To',
+                              state.to,
+                              () => _pick(state.to, cubit.setTo),
+                            ),
+                            SizedBox(
+                              // width: 240,
+                              child: DropdownButtonFormField<String>(
+                                dropdownColor: ColorManger.white,
+
+                                initialValue: state.client,
+                                isExpanded: true,
+                                decoration: InputDecoration(
+                                  suffixIconColor: ColorManger.primary,
+                                  enabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: ColorManger.primary,
+                                    ),
+                                  ),
+                                  labelText: 'Client',
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: ColorManger.primary,
+                                    ),
+                                  ),
+
+                                  isDense: true,
+                                ),
+                                items: [
+                                  for (final n in state.clientNames)
+                                    DropdownMenuItem(value: n, child: Text(n)),
+                                ],
+                                onChanged: cubit.setClient,
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: cubit.clearFilters,
+                              icon: Icon(
+                                Icons.clear,
+                                color: ColorManger.primary,
+                              ),
+                              label: Text(
+                                'Clear',
+                                style: TextStyle(color: ColorManger.primary),
+                              ),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: rows.isEmpty
+                                  ? null
+                                  : () => _export(state, pdf: true),
+                              icon: const Icon(Icons.picture_as_pdf_outlined),
+                              label: const Text('PDF'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: ColorManger.red,
+                                side: BorderSide(color: ColorManger.red),
+                              ),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: rows.isEmpty
+                                  ? null
+                                  : () => _export(state, pdf: false),
+                              icon: const Icon(Icons.table_chart_outlined),
+                              label: const Text('Excel'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: _green,
+                                side: BorderSide(color: _green),
+                              ),
+                            ),
+                          ],
                         ),
-                        TextButton.icon(
-                          onPressed: cubit.clearFilters,
-                          icon: Icon(Icons.clear, color: ColorManger.primary),
-                          label: Text(
-                            'Clear',
-                            style: TextStyle(color: ColorManger.primary),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: ColorManger.white,
+                        borderRadius: BorderRadius.circular(8),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
                           ),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: rows.isEmpty
-                              ? null
-                              : () => _export(state, pdf: true),
-                          icon: const Icon(Icons.picture_as_pdf_outlined),
-                          label: const Text('PDF'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: ColorManger.red,
-                            side: BorderSide(color: ColorManger.red),
+                        ],
+                      ),
+                      child: Wrap(
+                        spacing: 16,
+                        runSpacing: 16,
+                        children: [
+                          _stat(
+                            'Invoices',
+                            '${rows.length}',
+                            ColorManger.primary,
                           ),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: rows.isEmpty
-                              ? null
-                              : () => _export(state, pdf: false),
-                          icon: const Icon(Icons.table_chart_outlined),
-                          label: const Text('Excel'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: _green,
-                            side: BorderSide(color: _green),
+                          _stat(
+                            'Total Net',
+                            _fmt(state.totalNet),
+                            ColorManger.primary,
                           ),
-                        ),
+                          _stat('Total Paid', _fmt(state.totalPaid), _green),
+                          _stat(
+                            'Total Rest',
+                            _fmt(state.totalRest),
+                            state.totalRest > 0 ? ColorManger.red : _green,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    SectionCard(
+                      children: [
+                        if (state.loading)
+                          Padding(
+                            padding: EdgeInsets.all(32),
+                            child: Center(
+                              child: AppLottie(
+                                asset: LottieManger.loading,
+                                size: 120,
+                                repeat: true,
+                                fallback: CircularProgressIndicator(
+                                  color: ColorManger.primary,
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          SalesTable(
+                            tableMinWidth: 700,
+                            flex: _flex,
+                            headers: _headers,
+                            searched: true,
+                            rows: rows,
+                          ),
                       ],
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: ColorManger.white,
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Wrap(
-                    spacing: 16,
-                    runSpacing: 16,
-                    children: [
-                      _stat('Invoices', '${rows.length}', ColorManger.primary),
-                      _stat(
-                        'Total Net',
-                        _fmt(state.totalNet),
-                        ColorManger.primary,
-                      ),
-                      _stat('Total Paid', _fmt(state.totalPaid), _green),
-                      _stat(
-                        'Total Rest',
-                        _fmt(state.totalRest),
-                        state.totalRest > 0 ? ColorManger.red : _green,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // ── الجدول
-                SectionCard(
-                  children: [
-                    if (state.loading)
-                      Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: ColorManger.primary,
-                          ),
-                        ),
-                      )
-                    else
-                      SalesTable(
-                        tableMinWidth: 700,
-                        flex: _flex,
-                        headers: _headers,
-                        searched: true,
-                        rows: rows,
-                      ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
         );

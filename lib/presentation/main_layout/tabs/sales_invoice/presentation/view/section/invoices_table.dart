@@ -1,36 +1,57 @@
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:project/core/resources/assets/lottie_manger.dart';
 import 'package:project/core/resources/color/color_manger.dart';
 import 'package:project/core/resources/style/style.dart';
+import 'package:project/core/resources/widgets/app_lottie.dart';
 import 'package:project/presentation/main_layout/tabs/sales_invoice/presentation/view/section/section_card.dart';
 
+import '../../../../../../../core/resources/assets/svg_manger.dart';
+import '../../../../../../../core/resources/widgets/svg_icon_btn.dart';
 import '../../../data/model/item_model.dart';
 
-class InvoicesTable extends StatelessWidget {
+class InvoicesTable extends StatefulWidget {
   const InvoicesTable({
     super.key,
     required this.invoices,
     required this.onEdit,
     required this.onDelete,
+    required this.onPay,
+    required this.onHistory,
   });
 
   final List<InvoiceModel> invoices;
   final ValueChanged<InvoiceModel> onEdit;
   final ValueChanged<InvoiceModel> onDelete;
+  final ValueChanged<InvoiceModel> onPay;
+  final ValueChanged<InvoiceModel> onHistory;
 
   static const _mobileBreakpoint = 600.0;
   static const _headerBg = ColorManger.white;
   static const _lineColor = Color(0xFFE6E9F0);
   static const _green = Color(0xFF0E7C56);
 
+  @override
+  State<InvoicesTable> createState() => _InvoicesTableState();
+}
+
+class _InvoicesTableState extends State<InvoicesTable>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _enterCtrl;
+  late final Animation<double> _fade;
+  late final Animation<Offset> _slide;
+
   String _fmt(double v) => v.toStringAsFixed(2);
+
   String _date(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  Color _restColor(double rest) => rest > 0 ? ColorManger.red : _green;
+  Color _restColor(double rest) =>
+      rest > 0 ? ColorManger.red : InvoicesTable._green;
 
   Widget _badge(double rest) {
     final paid = rest <= 0;
-    final color = paid ? _green : ColorManger.red;
+    final color = paid ? InvoicesTable._green : ColorManger.red;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -38,95 +59,143 @@ class InvoicesTable extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        paid ? 'Paid' : 'Due ${_fmt(rest)}',
+        paid ? 'Paid' : ' ${_fmt(rest)}',
         style: TextStyle(
-            fontSize: 12, fontWeight: FontWeight.bold, color: color),
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
       ),
     );
   }
 
-  Widget _iconBtn(IconData icon, Color color, String tip, VoidCallback onTap) {
-    return Tooltip(
-      message: tip,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(icon, size: 18, color: color),
-        ),
-      ),
+  @override
+  void initState() {
+    super.initState();
+    _enterCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
     );
+    _fade = CurvedAnimation(parent: _enterCtrl, curve: Curves.easeOut);
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.08),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _enterCtrl, curve: Curves.easeOutCubic));
+    _enterCtrl.forward();
+  }
+
+  @override
+  void dispose() {
+    _enterCtrl.dispose();
+    super.dispose();
   }
 
   Widget _actions(InvoiceModel inv) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _iconBtn(Icons.edit_outlined, ColorManger.primary, 'Edit',
-              () => onEdit(inv)),
+      if (inv.rest > 0)
+        IconButton(
+          tooltip: 'Pay',
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(
+            Icons.payments_outlined,
+            color: InvoicesTable._green,
+          ),
+          onPressed: () => widget.onPay(inv),
+        ),
+      IconButton(
+        tooltip: 'Payments',
+        visualDensity: VisualDensity.compact,
+        icon: Icon(Icons.history_rounded, color: ColorManger.primary),
+        onPressed: () => widget.onHistory(inv),
+      ),
       const SizedBox(width: 4),
-      _iconBtn(Icons.delete_outline, ColorManger.red, 'Delete',
-              () => onDelete(inv)),
+      SvgIconBtn(
+        asset: SvgManger.edit,
+        color: ColorManger.primary,
+        effect: IconHoverEffect.tilt,
+        tooltip: 'Edit',
+        onTap: () => widget.onEdit(inv),
+      ),
+      const SizedBox(width: 8),
+      SvgIconBtn(
+        asset: SvgManger.delete,
+        color: ColorManger.red,
+        effect: IconHoverEffect.shake,
+        tooltip: 'Delete',
+        onTap: () => widget.onDelete(inv),
+      ),
     ],
   );
 
   @override
   Widget build(BuildContext context) {
-    return SectionCard(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(
-            children: [
-              Text('Saved Invoices',
-                  style: Style.bold12tableHeader.copyWith(fontSize: 15)),
-              const SizedBox(width: 8),
-              Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: ColorManger.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '${invoices.length}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: ColorManger.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (invoices.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: Center(
-              child: Column(
+    return FadeTransition(
+      opacity: _fade,
+      child: SlideTransition(
+        position: _slide,
+        child: SectionCard(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
                 children: [
-                  Icon(Icons.receipt_long_outlined,
-                      size: 36, color: Colors.grey.shade400),
-                  const SizedBox(height: 8),
-                  Text('No invoices yet',
-                      style: Style.regular13emptyState),
+                  Text(
+                    'Saved Invoices',
+                    style: Style.bold12tableHeader.copyWith(fontSize: 15),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ColorManger.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${widget.invoices.length}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: ColorManger.primary,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-          )
-        else
-          LayoutBuilder(
-            builder: (context, c) {
-              if (c.maxWidth < _mobileBreakpoint) return _buildCards();
-              return _buildTable(c.maxWidth);
-            },
-          ),
-      ],
+            if (widget.invoices.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 28),
+                child: Center(
+                  child: AppLottie(
+                    asset: LottieManger.noItemInBox,
+                    size: 120,
+                    fallback: Text(
+                      'No invoices found',
+                      style: Style.semiBold14section.copyWith(
+                        color: ColorManger.primary,
+                        fontSize: 15,
+                      ),
+                    ),
+                    repeat: false,
+                  ),
+                ),
+              )
+            else
+              LayoutBuilder(
+                builder: (context, c) {
+                  if (c.maxWidth < InvoicesTable._mobileBreakpoint) {
+                    return _buildCards();
+                  }
+                  return _buildTable(c.maxWidth);
+                },
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -136,7 +205,9 @@ class InvoicesTable extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(minWidth: maxWidth),
         child: DataTable(
-          headingRowColor: const WidgetStatePropertyAll(_headerBg),
+          headingRowColor: const WidgetStatePropertyAll(
+            InvoicesTable._headerBg,
+          ),
           headingTextStyle: Style.bold12tableHeader,
           dataTextStyle: Style.regular13tableCell,
           dividerThickness: 1,
@@ -153,31 +224,39 @@ class InvoicesTable extends StatelessWidget {
             DataColumn(label: Text('ACTIONS')),
           ],
           rows: [
-            for (final inv in invoices)
-              DataRow(cells: [
-                DataCell(Text(
-                  '#${inv.billNumber ?? ''}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                )),
-                DataCell(Text(_date(inv.billDate))),
-                DataCell(Text(inv.clientName ?? '')),
-                DataCell(Text(_fmt(inv.billsTotal))),
-                DataCell(Text(_fmt(inv.valueDiscount))),
-                DataCell(Text(
-                  _fmt(inv.net),
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                )),
-                DataCell(Text(_fmt(inv.paidUp))),
-                DataCell(Text(
-                  _fmt(inv.rest),
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: _restColor(inv.rest),
+            for (final inv in widget.invoices)
+              DataRow(
+                cells: [
+                  DataCell(
+                    Text(
+                      '#${inv.billNumber ?? ''}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
-                )),
-                DataCell(_badge(inv.rest)),
-                DataCell(_actions(inv)),
-              ]),
+                  DataCell(Text(_date(inv.billDate))),
+                  DataCell(Text(inv.clientName ?? '')),
+                  DataCell(Text(_fmt(inv.billsTotal))),
+                  DataCell(Text(_fmt(inv.valueDiscount))),
+                  DataCell(
+                    Text(
+                      _fmt(inv.net),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  DataCell(Text(_fmt(inv.paidUp))),
+                  DataCell(
+                    Text(
+                      _fmt(inv.rest),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: _restColor(inv.rest),
+                      ),
+                    ),
+                  ),
+                  DataCell(_badge(inv.rest)),
+                  DataCell(_actions(inv)),
+                ],
+              ),
           ],
         ),
       ),
@@ -188,16 +267,16 @@ class InvoicesTable extends StatelessWidget {
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: invoices.length,
+      itemCount: widget.invoices.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, i) {
-        final inv = invoices[i];
+        final inv = widget.invoices[i];
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: _lineColor),
+            border: Border.all(color: InvoicesTable._lineColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,14 +289,14 @@ class InvoicesTable extends StatelessWidget {
                       children: [
                         Text(
                           'Invoice #${inv.billNumber ?? ''}',
-                          style: Style.bold12tableHeader
-                              .copyWith(fontSize: 15),
+                          style: Style.bold12tableHeader.copyWith(fontSize: 15),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${inv.clientName ?? ''} • ${_date(inv.billDate)}',
-                          style: Style.regular13tableCell
-                              .copyWith(color: Colors.grey),
+                          style: Style.regular13tableCell.copyWith(
+                            color: Colors.grey,
+                          ),
                         ),
                       ],
                     ),
@@ -225,7 +304,7 @@ class InvoicesTable extends StatelessWidget {
                   _actions(inv),
                 ],
               ),
-              const Divider(height: 20, color: _lineColor),
+              const Divider(height: 20, color: InvoicesTable._lineColor),
               Row(
                 children: [
                   _stat('Total', _fmt(inv.billsTotal)),
@@ -237,8 +316,7 @@ class InvoicesTable extends StatelessWidget {
               Row(
                 children: [
                   _stat('Paid', _fmt(inv.paidUp)),
-                  _stat('Rest', _fmt(inv.rest),
-                      color: _restColor(inv.rest)),
+                  _stat('Rest', _fmt(inv.rest), color: _restColor(inv.rest)),
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerLeft,
@@ -249,7 +327,7 @@ class InvoicesTable extends StatelessWidget {
               ),
             ],
           ),
-        );
+        ).animate().fadeIn(delay: (80 * i).ms).slideY(begin: 0.1);
       },
     );
   }
@@ -258,13 +336,21 @@ class InvoicesTable extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label.toUpperCase(),
-            style: Style.bold12tableHeader
-                .copyWith(fontSize: 10, color: Colors.grey)),
+        Text(
+          label.toUpperCase(),
+          style: Style.bold12tableHeader.copyWith(
+            fontSize: 10,
+            color: Colors.grey,
+          ),
+        ),
         const SizedBox(height: 2),
-        Text(value,
-            style: Style.regular13tableCell
-                .copyWith(fontWeight: FontWeight.w600, color: color)),
+        Text(
+          value,
+          style: Style.regular13tableCell.copyWith(
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
       ],
     ),
   );

@@ -1,6 +1,9 @@
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:project/core/resources/assets/lottie_manger.dart';
 import 'package:project/core/resources/style/style.dart';
+import 'package:project/core/resources/widgets/app_lottie.dart';
 import 'package:project/presentation/main_layout/tabs/company_data/data/model/company_model.dart';
 import 'package:project/presentation/main_layout/tabs/company_data/presentation/view/section/companies_table.dart';
 import 'package:project/presentation/main_layout/tabs/company_data/presentation/view/section/company_card_item.dart';
@@ -39,7 +42,15 @@ class _CompanyDataState extends State<CompanyData> {
               return Padding(
                 padding: const EdgeInsets.all(32),
                 child: Center(
-                  child: CircularProgressIndicator(color: ColorManger.primary),
+                  child: AppLottie(
+                    asset: LottieManger.loading,
+                    repeat: true,
+
+                    size: 100,
+                    fallback: const CircularProgressIndicator(
+                      color: ColorManger.primary,
+                    ),
+                  ),
                 ),
               );
             }
@@ -93,7 +104,15 @@ class _CompaniesList extends StatelessWidget {
       return const Padding(
         padding: EdgeInsets.all(32),
         child: Center(
-          child: Text('No companies yet', style: Style.regular13emptyState),
+          child: AppLottie(
+            asset: LottieManger.noItemInBox,
+            size: 120,
+            repeat: false,
+            fallback: Text(
+              'No companies yet',
+              style: Style.semiBold14section,
+            ),
+          ),
         ),
       );
     }
@@ -110,7 +129,7 @@ class _CompaniesList extends StatelessWidget {
           company: c,
           onEdit: () => onEdit(c),
           onDelete: () => context.read<CompanyDataCubit>().removeCompany(c.id!),
-        );
+        ).animate().fadeIn(delay: (80 * i).ms).slideY(begin: 0.1);
       },
     );
   }

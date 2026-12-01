@@ -6,7 +6,11 @@ extension StringExtension on String {
     }
     return digits;
   }
-
+//   String _fmt(double v) => v.toStringAsFixed(2);
+  String get fmt{
+    final v = double.tryParse(this) ?? 0;
+    return v.toStringAsFixed(2);
+  }
   String get localPhone =>
       startsWith('0020') && length == 14 ? '0${substring(4)}' : this;
 }

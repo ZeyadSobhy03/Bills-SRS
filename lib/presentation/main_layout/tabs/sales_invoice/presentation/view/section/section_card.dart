@@ -15,6 +15,12 @@ class SectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: ColorManger.white,
         borderRadius: BorderRadius.circular(14),
+        border: Border(
+          left: BorderSide(
+            color: ColorManger.primary,
+            width: 4,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: ColorManger.cardShadow,

@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:project/core/resources/widgets/app_lottie.dart';
 import 'package:project/presentation/main_layout/tabs/items/data/model/items_model.dart';
 import 'package:project/presentation/main_layout/tabs/items/presentation/view/section/item_card.dart';
 import 'package:project/presentation/main_layout/tabs/items/presentation/view/section/item_table.dart';
 
+import '../../../../../../core/resources/assets/lottie_manger.dart';
 import '../../../../../../core/resources/color/color_manger.dart';
+import '../../../../../../core/resources/widgets/show_feed_back.dart';
 import '../view_model/items_view_model.dart';
 
 class Items extends StatefulWidget {
@@ -51,6 +54,13 @@ class _ItemsState extends State<Items> {
     if (confirmed != true || !mounted) return;
     if (_editingItem?.id == item.id) _onEditDone();
     context.read<ItemsCubit>().removeItem(item.id!);
+    showFeedback(
+      asset: LottieManger.success,
+      fallbackIcon: Icons.check_circle_outline,
+      text: "Item delete successfully",
+      color: ColorManger.green,
+      context: context,
+    );
   }
 
   @override
@@ -59,12 +69,11 @@ class _ItemsState extends State<Items> {
       builder: (context, constraints) {
         final small = constraints.maxWidth < 700;
 
-
-       return SingleChildScrollView(
-         padding: EdgeInsets.symmetric(
-           horizontal: small ? 16 : 48,
-           vertical: small ? 16 : 36,
-         ),
+        return SingleChildScrollView(
+          padding: EdgeInsets.symmetric(
+            horizontal: small ? 16 : 48,
+            vertical: small ? 16 : 36,
+          ),
           child: Column(
             children: [
               ItemCard(editingItem: _editingItem, onEditDone: _onEditDone),
@@ -72,11 +81,15 @@ class _ItemsState extends State<Items> {
               BlocBuilder<ItemsCubit, ItemsState>(
                 builder: (context, state) {
                   if (state.status == ItemsStatus.loading) {
-                    return const Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: ColorManger.primary,
+                    return Center(
+                      child: AppLottie(
+                        asset: LottieManger.loading,
+                        size: 120,
+                        repeat: true,
+                        fallback: Center(
+                          child: CircularProgressIndicator(
+                            color: ColorManger.primary,
+                          ),
                         ),
                       ),
                     );
@@ -93,7 +106,6 @@ class _ItemsState extends State<Items> {
           ),
         );
       },
-
     );
   }
 }

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:project/core/resources/assets/lottie_manger.dart';
 import 'package:project/core/resources/color/color_manger.dart';
+import 'package:project/core/resources/widgets/show_feed_back.dart';
 import 'package:project/presentation/main_layout/tabs/units/data/model/units_model.dart';
 import 'package:project/presentation/main_layout/tabs/units/presentation/view/sections/units_card.dart';
 import 'package:project/presentation/main_layout/tabs/units/presentation/view/sections/units_table.dart';
@@ -49,6 +51,13 @@ class _UnitsState extends State<Units> {
 
     if (confirmed != true || !mounted) return;
     if (_editingUnit?.id == unit.id) _onEditDone();
+    showFeedback(
+      asset: LottieManger.successCheck,
+      fallbackIcon: Icons.delete_outline,
+      text: 'Unit "${unit.name}" deleted successfully',
+      color: ColorManger.red,
+      context: context,
+    );
     context.read<UnitsCubit>().removeUnit(unit.id!);
   }
 

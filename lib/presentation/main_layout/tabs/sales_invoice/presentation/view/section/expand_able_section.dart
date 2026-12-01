@@ -93,7 +93,6 @@ class ExpandableSection extends StatelessWidget {
           ),
         ),
 
-        // ───── body (الكارت نفسه) ─────
         ClipRect(
           child: AnimatedAlign(
             duration: _duration,

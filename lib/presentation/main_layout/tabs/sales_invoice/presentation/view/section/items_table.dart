@@ -1,11 +1,16 @@
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:project/core/resources/assets/lottie_manger.dart';
 import 'package:project/core/resources/color/color_manger.dart';
 import 'package:project/core/resources/style/style.dart';
+import 'package:project/core/resources/widgets/app_lottie.dart';
 import 'package:project/presentation/main_layout/tabs/sales_invoice/presentation/view/section/section_card.dart';
 
+import '../../../../../../../core/resources/assets/svg_manger.dart';
+import '../../../../../../../core/resources/widgets/svg_icon_btn.dart';
 import '../../../data/model/item_model.dart';
 
-class ItemsTable extends StatelessWidget {
+class ItemsTable extends StatefulWidget {
   const ItemsTable({
     super.key,
     required this.lines,
@@ -37,6 +42,16 @@ class ItemsTable extends StatelessWidget {
   static const _stripeBg = Color(0xFFFAFBFD);
   static const _lineColor = Color(0xFFE6E9F0);
 
+  @override
+  State<ItemsTable> createState() => _ItemsTableState();
+}
+
+class _ItemsTableState extends State<ItemsTable>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _enterCtrl;
+  late final Animation<double> _fade;
+  late final Animation<Offset> _slide;
+
   String _fmt(double v) => v.toStringAsFixed(2);
 
   Widget _cell(String text, TextStyle style, {Alignment? align}) => Padding(
@@ -50,31 +65,43 @@ class ItemsTable extends StatelessWidget {
   Widget _actions(int i) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _iconBtn(Icons.edit_outlined, ColorManger.primary, 'Edit',
-          onEdit == null ? null : () => onEdit!(i)),
-      const SizedBox(width: 4),
-      _iconBtn(Icons.delete_outline, ColorManger.red, 'Remove',
-          onRemove == null ? null : () => onRemove!(i)),
+      SvgIconBtn(
+        asset: SvgManger.edit,
+        color: ColorManger.primary,
+        effect: IconHoverEffect.tilt,
+        tooltip: 'Edit',
+        onTap: () => widget.onEdit?.call(i),
+      ),
+      const SizedBox(height: 8),
+      SvgIconBtn(
+        asset: SvgManger.delete,
+        color: ColorManger.red,
+        effect: IconHoverEffect.shake,
+        tooltip: 'Delete',
+        onTap: () => widget.onRemove?.call(i),
+      ),
     ],
   );
 
-  Widget _iconBtn(
-      IconData icon, Color color, String tip, VoidCallback? onTap) {
-    return Tooltip(
-      message: tip,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(icon, size: 18, color: color),
-        ),
-      ),
+  @override
+  void initState() {
+    super.initState();
+    _enterCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
     );
+    _fade = CurvedAnimation(parent: _enterCtrl, curve: Curves.easeOut);
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.08),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _enterCtrl, curve: Curves.easeOutCubic));
+    _enterCtrl.forward();
+  }
+
+  @override
+  void dispose() {
+    _enterCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -85,18 +112,19 @@ class ItemsTable extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(
             children: [
-              Text('Invoice Items',
-                  style: Style.bold12tableHeader.copyWith(fontSize: 15)),
+              Text(
+                'Invoice Items',
+                style: Style.bold12tableHeader.copyWith(fontSize: 15),
+              ),
               const SizedBox(width: 8),
               Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: ColorManger.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  '${lines.length}',
+                  '${widget.lines.length}',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -107,25 +135,30 @@ class ItemsTable extends StatelessWidget {
             ],
           ),
         ),
-        if (lines.isEmpty)
+        if (widget.lines.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 28),
             child: Center(
-              child: Column(
-                children: [
-                  Icon(Icons.shopping_cart_outlined,
-                      size: 36, color: Colors.grey.shade400),
-                  const SizedBox(height: 8),
-                  Text('No items added yet',
-                      style: Style.regular13emptyState),
-                ],
+              child: AppLottie(
+                asset: LottieManger.noItemInBox,
+                size: 120,
+                repeat: false,
+                fallback: Text(
+                  'No items added yet',
+                  style: Style.semiBold14section.copyWith(
+                    color: ColorManger.primary,
+                    fontSize: 15,
+                  ),
+                ),
               ),
             ),
           )
         else
           LayoutBuilder(
             builder: (context, c) {
-              if (c.maxWidth < _mobileBreakpoint) return _buildCards();
+              if (c.maxWidth < ItemsTable._mobileBreakpoint) {
+                return _buildCards();
+              }
               return _buildTable(c.maxWidth);
             },
           ),
@@ -134,73 +167,95 @@ class ItemsTable extends StatelessWidget {
   }
 
   Widget _buildTable(double maxWidth) {
-    final width = maxWidth < _minWidth ? _minWidth : maxWidth;
+    final width = maxWidth < ItemsTable._minWidth
+        ? ItemsTable._minWidth
+        : maxWidth;
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: SizedBox(
-        width: width,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Table(
-            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-            columnWidths: {
-              for (int i = 0; i < _flex.length; i++)
-                i: FlexColumnWidth(_flex[i]),
-            },
-            border: const TableBorder(
-              horizontalInside: BorderSide(color: _lineColor),
-              bottom: BorderSide(color: _lineColor),
-            ),
-            children: [
-              TableRow(
-                decoration: const BoxDecoration(color: _headerBg),
-                children: _headers
-                    .map((h) =>
-                    _cell(h.toUpperCase(), Style.bold12tableHeader))
-                    .toList(),
-              ),
-              for (int i = 0; i < lines.length; i++)
-                TableRow(
-                  decoration: BoxDecoration(
-                    color: i.isOdd ? _stripeBg : Colors.white,
-                  ),
-                  children: [
-                    _cell(lines[i].code, Style.regular13tableCell),
-                    _cell(
-                      lines[i].name,
-                      Style.regular13tableCell
-                          .copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    _cell(lines[i].unit, Style.regular13tableCell),
-                    _cell('${lines[i].quantity}', Style.regular13tableCell),
-                    _cell(_fmt(lines[i].price), Style.regular13tableCell),
-                    _cell(
-                      _fmt(lines[i].discount),
-                      Style.regular13tableCell.copyWith(
-                        color: lines[i].discount > 0
-                            ? ColorManger.red
-                            : null,
-                      ),
-                    ),
-                    _cell(_fmt(lines[i].total), Style.regular13tableCell),
-                    _cell(
-                      _fmt(lines[i].balance),
-                      Style.regular13tableCell.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: ColorManger.primary,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: _actions(i),
-                      ),
-                    ),
-                  ],
+    return FadeTransition(
+      opacity: _fade,
+      child: SlideTransition(
+        position: _slide,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: width,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Table(
+                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                columnWidths: {
+                  for (int i = 0; i < ItemsTable._flex.length; i++)
+                    i: FlexColumnWidth(ItemsTable._flex[i]),
+                },
+                border: const TableBorder(
+                  horizontalInside: BorderSide(color: ItemsTable._lineColor),
+                  bottom: BorderSide(color: ItemsTable._lineColor),
                 ),
-            ],
+                children: [
+                  TableRow(
+                    decoration: const BoxDecoration(
+                      color: ItemsTable._headerBg,
+                    ),
+                    children: ItemsTable._headers
+                        .map(
+                          (h) =>
+                              _cell(h.toUpperCase(), Style.bold12tableHeader),
+                        )
+                        .toList(),
+                  ),
+                  for (int i = 0; i < widget.lines.length; i++)
+                    TableRow(
+                      decoration: BoxDecoration(
+                        color: i.isOdd ? ItemsTable._stripeBg : Colors.white,
+                      ),
+                      children: [
+                        _cell(widget.lines[i].code, Style.regular13tableCell),
+                        _cell(
+                          widget.lines[i].name,
+                          Style.regular13tableCell.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        _cell(widget.lines[i].unit, Style.regular13tableCell),
+                        _cell(
+                          '${widget.lines[i].quantity}',
+                          Style.regular13tableCell,
+                        ),
+                        _cell(
+                          _fmt(widget.lines[i].price),
+                          Style.regular13tableCell,
+                        ),
+                        _cell(
+                          _fmt(widget.lines[i].discount),
+                          Style.regular13tableCell.copyWith(
+                            color: widget.lines[i].discount > 0
+                                ? ColorManger.red
+                                : null,
+                          ),
+                        ),
+                        _cell(
+                          _fmt(widget.lines[i].total),
+                          Style.regular13tableCell,
+                        ),
+                        _cell(
+                          _fmt(widget.lines[i].balance),
+                          Style.regular13tableCell.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: ColorManger.primary,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: _actions(i),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -211,16 +266,16 @@ class ItemsTable extends StatelessWidget {
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: lines.length,
+      itemCount: widget.lines.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, i) {
-        final l = lines[i];
+        final l = widget.lines[i];
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: _lineColor),
+            border: Border.all(color: ItemsTable._lineColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,42 +288,51 @@ class ItemsTable extends StatelessWidget {
                       children: [
                         Text(
                           l.name,
-                          style: Style.bold12tableHeader
-                              .copyWith(fontSize: 15),
+                          style: Style.bold12tableHeader.copyWith(fontSize: 15),
                         ),
                         const SizedBox(height: 2),
-                        Text('Code ${l.code} • ${l.unit}',
-                            style: Style.regular13tableCell
-                                .copyWith(color: Colors.grey)),
+                        Text(
+                          'Code ${l.code} • ${l.unit}',
+                          style: Style.regular13tableCell.copyWith(
+                            color: Colors.grey,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   _actions(i),
                 ],
               ),
-              const Divider(height: 20, color: _lineColor),
+              const Divider(height: 20, color: ItemsTable._lineColor),
               Row(
                 children: [
                   _stat('Qty', '${l.quantity}'),
                   _stat('Price', _fmt(l.price)),
-                  _stat('Discount', _fmt(l.discount),
-                      color: l.discount > 0 ? ColorManger.red : null),
+                  _stat(
+                    'Discount',
+                    _fmt(l.discount),
+                    color: l.discount > 0 ? ColorManger.red : null,
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 10),
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: ColorManger.primary.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
-         //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Total ${_fmt(l.total)}',
-                        style: Style.regular13tableCell),
+                    Text(
+                      'Total ${_fmt(l.total)}',
+                      style: Style.regular13tableCell,
+                    ),
                     Text(
                       'Balance ${_fmt(l.balance)}',
                       style: Style.bold12tableHeader.copyWith(
@@ -281,7 +345,7 @@ class ItemsTable extends StatelessWidget {
               ),
             ],
           ),
-        );
+        ).animate().fadeIn(delay: (80 * i).ms).slideY(begin: 0.1);
       },
     );
   }
@@ -290,13 +354,21 @@ class ItemsTable extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label.toUpperCase(),
-            style: Style.bold12tableHeader.copyWith(
-                fontSize: 10, color: Colors.grey)),
+        Text(
+          label.toUpperCase(),
+          style: Style.bold12tableHeader.copyWith(
+            fontSize: 10,
+            color: Colors.grey,
+          ),
+        ),
         const SizedBox(height: 2),
-        Text(value,
-            style: Style.regular13tableCell
-                .copyWith(fontWeight: FontWeight.w600, color: color)),
+        Text(
+          value,
+          style: Style.regular13tableCell.copyWith(
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
       ],
     ),
   );

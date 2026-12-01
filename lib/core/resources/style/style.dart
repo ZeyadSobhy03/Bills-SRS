@@ -92,7 +92,7 @@ class Style {
     fontSize: 12,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.72, // 0.06em
-    color: ColorManger.label,
+    color: ColorManger.primary,
   );
 
   static const TextStyle regular13tableCell = TextStyle(

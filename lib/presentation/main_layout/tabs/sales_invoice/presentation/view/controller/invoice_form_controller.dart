@@ -84,6 +84,15 @@ class InvoiceFormController extends ChangeNotifier {
     selectedClient = c;
     notifyListeners();
   }
+  InvoiceModel buildInvoice() => InvoiceModel(
+    id: editing?.id,
+    billDate: billDate!,
+    clientId: selectedClient!.id!,
+    percentDiscount: _num(percentDiscount),
+    valueDiscount: _num(valueDiscount),
+    paidUp: _num(paid),
+    lines: List.of(lines),
+  );
 
   void setItem(InvoiceItem? item) {
     selectedItem = item;
@@ -235,15 +244,6 @@ class InvoiceFormController extends ChangeNotifier {
     return null;
   }
 
-  InvoiceModel buildInvoice() => InvoiceModel(
-    id: editing?.id,
-    billDate: billDate!,
-    clientId: selectedClient!.id!,
-    percentDiscount: 0,
-    valueDiscount: _num(valueDiscount),
-    paidUp: _num(paid),
-    lines: List.of(lines),
-  );
 
   // ───── reset ─────
   void reset() {

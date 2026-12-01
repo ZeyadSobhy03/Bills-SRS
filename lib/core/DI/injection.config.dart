@@ -49,16 +49,28 @@ import '../../presentation/main_layout/tabs/items/domain/use_case/item_use_case.
     as _i476;
 import '../../presentation/main_layout/tabs/items/presentation/view_model/items_view_model.dart'
     as _i678;
+import '../../presentation/main_layout/tabs/sales_invoice/data/data_source/invoice_payments/invoice_payments_remote_data_source.dart'
+    as _i470;
+import '../../presentation/main_layout/tabs/sales_invoice/data/data_source/invoice_payments/invoice_payments_supabase_data_source.dart'
+    as _i409;
 import '../../presentation/main_layout/tabs/sales_invoice/data/data_source/invoices_remote_data_source.dart'
     as _i326;
 import '../../presentation/main_layout/tabs/sales_invoice/data/data_source/invoices_supabase_data_source.dart'
     as _i824;
+import '../../presentation/main_layout/tabs/sales_invoice/data/repositories/invoice_payments/invoice_payments_remote_repositories.dart'
+    as _i507;
+import '../../presentation/main_layout/tabs/sales_invoice/data/repositories/invoice_payments/invoice_payments_remote_repositories_imp.dart'
+    as _i566;
 import '../../presentation/main_layout/tabs/sales_invoice/data/repositories/invoices_repositories.dart'
     as _i454;
 import '../../presentation/main_layout/tabs/sales_invoice/data/repositories/invoices_repositories_imp.dart'
     as _i263;
+import '../../presentation/main_layout/tabs/sales_invoice/domain/use_case/invoice_payments/invoice_payments_remote_use_case.dart'
+    as _i99;
 import '../../presentation/main_layout/tabs/sales_invoice/domain/use_case/invoices_use_case.dart'
     as _i153;
+import '../../presentation/main_layout/tabs/sales_invoice/presentation/view_model/invoice_payments_view_model.dart'
+    as _i206;
 import '../../presentation/main_layout/tabs/sales_invoice/presentation/view_model/invoices_view_model.dart'
     as _i233;
 import '../../presentation/main_layout/tabs/sales_report/data/data_source/sales_report_remote_data_source.dart'
@@ -111,8 +123,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i519.SalesReportRemoteDataSource>(
       () => _i571.SalesReportSupabaseDataSource(),
     );
+    gh.lazySingleton<_i470.InvoicePaymentsRemoteDataSource>(
+      () => _i409.InvoicePaymentsSupabaseDataSource(),
+    );
     gh.lazySingleton<_i392.ClientsRemoteDataSource>(
       () => _i430.ClientsSupabaseDataSource(),
+    );
+    gh.lazySingleton<_i507.InvoicePaymentsRemoteRepositories>(
+      () => _i566.InvoicePaymentsRemoteRepositoriesImp(
+        remoteDataSource: gh<_i470.InvoicePaymentsRemoteDataSource>(),
+      ),
     );
     gh.lazySingleton<_i76.CompanyDataRemoteDataSource>(
       () => _i103.CompanyDataSupabaseDataSource(),
@@ -168,6 +188,12 @@ extension GetItInjectableX on _i174.GetIt {
         remoteDataSource: gh<_i392.ClientsRemoteDataSource>(),
       ),
     );
+    gh.factory<_i99.InvoicePaymentsRemoteUseCase>(
+      () => _i99.InvoicePaymentsRemoteUseCase(
+        invoicePaymentsRemoteRepositories:
+            gh<_i507.InvoicePaymentsRemoteRepositories>(),
+      ),
+    );
     gh.lazySingleton<_i452.TypesRepositories>(
       () => _i703.TypesRepositoriesImp(
         remoteDataSource: gh<_i615.TypesRemoteDataSource>(),
@@ -195,6 +221,11 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i191.TypesCubit>(
       () => _i191.TypesCubit(typesUseCase: gh<_i932.TypesUseCase>()),
+    );
+    gh.factory<_i206.InvoicePaymentsCubit>(
+      () => _i206.InvoicePaymentsCubit(
+        useCase: gh<_i99.InvoicePaymentsRemoteUseCase>(),
+      ),
     );
     gh.factory<_i153.InvoicesUseCase>(
       () => _i153.InvoicesUseCase(

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:project/core/resources/color/color_manger.dart';
 import 'package:project/presentation/main_layout/tabs/types/presentation/view/sections/types_card.dart';
 import 'package:project/presentation/main_layout/tabs/types/presentation/view/sections/types_list.dart';
 
@@ -47,14 +46,7 @@ class _TypesViewState extends State<_TypesView> {
     return BlocListener<TypesCubit, TypesState>(
       listenWhen: (_, s) => s.message != null || s.error != null,
       listener: (context, s) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: s.error != null
-                ? ColorManger.red
-                : ColorManger.green,
-            content: Text(s.error ?? s.message!),
-          ),
-        );
+
       },
       child: LayoutBuilder(
         builder: (context, c) {
