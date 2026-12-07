@@ -12,10 +12,8 @@ import 'package:project/presentation/my_app.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/DI/injection.dart';
-
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHED_KEY');
-
 void main() async {
   configureDependencies();
   await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
