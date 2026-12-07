@@ -33,7 +33,11 @@ jobs:
         run: flutter pub get
 
       - name: Build Web
-        run: flutter build web --release --base-href /Bills-SRS/
+        run: |
+          flutter build web --release \
+            --base-href /Bills-SRS/ \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+            --dart-define=SUPABASE_PUBLISHED_KEY=${{ secrets.SUPABASE_PUBLISHED_KEY }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
