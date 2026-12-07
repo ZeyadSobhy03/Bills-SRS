@@ -111,7 +111,6 @@ class _UnitsCardState extends State<UnitsCard> with SingleTickerProviderStateMix
           AppLottie(
             asset: LottieManger.loading,
             size: 120,
-            repeat: true,
             fallback: const CircularProgressIndicator(
               color: ColorManger.primary,
             ),

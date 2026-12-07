@@ -9,6 +9,7 @@ import '../../../../../../../core/resources/style/style.dart';
 import '../../../../../../../core/resources/widgets/app_lottie.dart';
 import '../../../../../../../core/resources/widgets/custom_text.dart';
 import '../../../../../../../core/resources/widgets/custom_text_formed_filed.dart';
+import '../../../../../../../core/resources/widgets/show_feed_back.dart';
 import '../../../../company_data/presentation/view/section/action.dart';
 
 class ClientsCard extends StatefulWidget {
@@ -21,7 +22,8 @@ class ClientsCard extends StatefulWidget {
   State<ClientsCard> createState() => _ClientsCardState();
 }
 
-class _ClientsCardState extends State<ClientsCard> with SingleTickerProviderStateMixin {
+class _ClientsCardState extends State<ClientsCard>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
@@ -31,6 +33,7 @@ class _ClientsCardState extends State<ClientsCard> with SingleTickerProviderStat
   late final AnimationController _enterCtrl;
   late final Animation<double> _fade;
   late final Animation<Offset> _slide;
+
   bool get _isEditing => widget.editingClient != null;
 
   @override
@@ -87,12 +90,6 @@ class _ClientsCardState extends State<ClientsCard> with SingleTickerProviderStat
     widget.onEditDone?.call();
   }
 
-  void _showSnack(String message, Color color) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message), backgroundColor: color));
-  }
-
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -115,7 +112,7 @@ class _ClientsCardState extends State<ClientsCard> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.topLeft,
-      child:  FadeTransition(
+      child: FadeTransition(
         opacity: _fade,
         child: SlideTransition(
           position: _slide,
@@ -143,16 +140,38 @@ class _ClientsCardState extends State<ClientsCard> with SingleTickerProviderStat
                 listener: (context, state) {
                   if (state.status == ClientsStatus.added) {
                     _cancel();
-                    _showSnack('Client added successfully', ColorManger.success);
+                    showFeedback(
+                      asset: LottieManger.success,
+                      fallbackIcon: Icons.check_circle_outline,
+                      text: "Client added successfully",
+                      color: ColorManger.green,
+                      context: context,
+                    );
                   } else if (state.status == ClientsStatus.updated) {
+                    showFeedback(
+                      asset: LottieManger.success,
+                      fallbackIcon: Icons.check_circle_outline,
+                      text: "Client updated successfully",
+                      color: ColorManger.green,
+                      context: context,
+                    );
                     _cancel();
-                    _showSnack('Client updated successfully', ColorManger.success);
                   } else if (state.status == ClientsStatus.removed) {
-                    _showSnack('Client deleted successfully', ColorManger.success);
+                    showFeedback(
+                      asset: LottieManger.success,
+                      fallbackIcon: Icons.check_circle_outline,
+                      text: "Client removed successfully",
+                      color: ColorManger.green,
+                      context: context,
+                    );
+                    _cancel();
                   } else if (state.status == ClientsStatus.error) {
-                    _showSnack(
-                      state.error ?? 'An error occurred',
-                      ColorManger.error,
+                    showFeedback(
+                      asset: LottieManger.error,
+                      fallbackIcon: Icons.error_outline,
+                      text: state.error ?? "An error occurred",
+                      color: ColorManger.red,
+                      context: context,
                     );
                   }
                 },
@@ -180,7 +199,8 @@ class _ClientsCardState extends State<ClientsCard> with SingleTickerProviderStat
                             if (p0 == null || p0.trim().isEmpty) {
                               return 'Phone is required';
                             }
-                            if (!RegExp(r'^\+?\d{10,15}$').hasMatch(p0.trim())) {
+                            if (!RegExp(r'^\+?\d{10,15}$')
+                                .hasMatch(p0.trim())) {
                               return 'Enter a valid phone number';
                             }
                             return null;
@@ -220,7 +240,8 @@ class _ClientsCardState extends State<ClientsCard> with SingleTickerProviderStat
       ),
     );
   }
-  Widget _header(){
+
+  Widget _header() {
     return Row(
       children: [
         AnimatedContainer(

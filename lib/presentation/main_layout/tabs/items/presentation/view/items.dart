@@ -69,40 +69,42 @@ class _ItemsState extends State<Items> {
       builder: (context, constraints) {
         final small = constraints.maxWidth < 700;
 
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: small ? 16 : 48,
-            vertical: small ? 16 : 36,
-          ),
-          child: Column(
-            children: [
-              ItemCard(editingItem: _editingItem, onEditDone: _onEditDone),
-              const SizedBox(height: 16),
-              BlocBuilder<ItemsCubit, ItemsState>(
-                builder: (context, state) {
-                  if (state.status == ItemsStatus.loading) {
-                    return Center(
-                      child: AppLottie(
-                        asset: LottieManger.loading,
-                        size: 120,
-                        repeat: true,
-                        fallback: Center(
-                          child: CircularProgressIndicator(
-                            color: ColorManger.primary,
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: small ? 16 : 48,
+              vertical: small ? 16 : 36,
+            ),
+            child: Column(
+              children: [
+                ItemCard(editingItem: _editingItem, onEditDone: _onEditDone),
+                const SizedBox(height: 16),
+                BlocBuilder<ItemsCubit, ItemsState>(
+                  builder: (context, state) {
+                    if (state.status == ItemsStatus.loading) {
+                      return Center(
+                        child: AppLottie(
+                          asset: LottieManger.loading,
+                          size: 120,
+                          repeat: true,
+                          fallback: Center(
+                            child: CircularProgressIndicator(
+                              color: ColorManger.primary,
+                            ),
                           ),
                         ),
-                      ),
+                      );
+                    }
+          
+                    return ItemTable(
+                      items: state.items,
+                      onEdit: _onEdit,
+                      onDelete: _onDelete,
                     );
-                  }
-
-                  return ItemTable(
-                    items: state.items,
-                    onEdit: _onEdit,
-                    onDelete: _onDelete,
-                  );
-                },
-              ),
-            ],
+                  },
+                ),
+              ],
+            ),
           ),
         );
       },
